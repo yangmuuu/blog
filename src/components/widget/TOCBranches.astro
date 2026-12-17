@@ -1,0 +1,31 @@
+---
+import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
+
+export interface Branch {
+    heading: MarkdownHeading;
+    children: Branch[];
+    id: number;
+}
+interface Props { groups: Branch[]; level?: number }
+const { groups, level = 1 } = Astro.props;
+---
+{groups.map(({heading, children, id}, i) => (
+    <div class="branch">
+        <div class="row">
+            <a href={"#" + heading.slug} data-slug={heading.slug} data-no-swup>
+                {level === 1 ? <span class="badge">{i + 1}</span> : <span class="dot"></span>}
+                {heading.text}
+            </a>
+            {children.length > 0 &&
+                <button type="button" aria-label={"折叠或展开 " + heading.text}
+                    aria-controls={"toc-group-" + id} aria-expanded={level === 1 ? "true" : "false"}>
+                    <Icon name="material-symbols:keyboard-arrow-down-rounded" />
+                </button>}
+        </div>
+        {children.length > 0 &&
+            <div class="children" id={"toc-group-" + id} hidden={level > 1}>
+                <Astro.self groups={children} level={level + 1} />
+            </div>}
+    </div>
+))}

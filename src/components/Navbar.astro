@@ -20,21 +20,17 @@ let links: NavBarLink[] = navBarConfig.links.map(
 	},
 );
 ---
-<div id="navbar" class="z-50 onload-animation">
-    <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
+<div id="navbar" class="relative z-50">
     <div class:list={[
         className,
-        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none lg:max-w-none lg:!rounded-none mx-auto flex items-center justify-between px-4"]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
-            <div class="flex flex-row text-[var(--primary)] items-center text-md">
-                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
-                {siteConfig.title}
-            </div>
+        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none lg:max-w-none lg:!rounded-none mx-auto flex items-center justify-between px-4 nav-layout"]}>
+        <a href={url('/')} class="wordmark nav-action md:ml-4" aria-label={siteConfig.title}>
+            {siteConfig.title}<span aria-hidden="true">.</span>
         </a>
-        <div class="hidden md:flex">
+        <nav aria-label="主导航" class="nav-links hidden md:flex">
             {links.map((l) => {
                 return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
-                          class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
+                          class="nav-action rounded-lg h-11 text-[14px] font-medium tracking-[0.12em] px-4"
                 >
                     <div class="flex items-center">
                         {l.name}
@@ -42,17 +38,17 @@ let links: NavBarLink[] = navBarConfig.links.map(
                     </div>
                 </a>;
             })}
-        </div>
-        <div class="flex">
+        </nav>
+        <div class="flex nav-tools">
             <!--<SearchPanel client:load>-->
-            <Search client:only="svelte"></Search>
+            <Search client:load></Search>
             {!siteConfig.themeColor.fixed && (
-                    <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
+                    <button aria-label="Display Settings" class="nav-action rounded-lg h-11 w-11" id="display-settings-switch">
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                     </button>
             )}
-            <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
+            <LightDarkSwitch client:load></LightDarkSwitch>
+            <button aria-label="Menu" name="Nav Menu" class="nav-action rounded-lg w-11 h-11 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>
         </div>
@@ -60,6 +56,91 @@ let links: NavBarLink[] = navBarConfig.links.map(
         <DisplaySettings client:only="svelte"></DisplaySettings>
     </div>
 </div>
+
+<style>
+    .wordmark { font: 700 21px/1.2 Georgia, serif; min-height: 44px; }
+    .wordmark span { color: var(--primary); }
+    #navbar :global(.nav-action) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #32343b;
+        transition: color 100ms ease-out;
+        -webkit-tap-highlight-color: transparent;
+    }
+    :global(.dark) #navbar :global(.nav-action) { color: #e2e4eb; }
+    #navbar :global(.nav-action:is(:hover, :focus-visible, :active, [aria-current="page"])) {
+        color: var(--btn-content);
+    }
+    @media (max-width: 480px) {
+        .wordmark { font-size: 18px; }
+    }
+    .nav-links a[aria-current="page"] { color: var(--btn-content); position: relative; }
+    .nav-links a[aria-current="page"]::after {
+        content: "";
+        width: 16px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--primary);
+        position: absolute;
+        bottom: 3px;
+        left: calc(50% - 8px);
+    }
+    @supports (animation-timeline: scroll()) {
+        :global(body:has(#post-container)) #navbar::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 0;
+            height: 2px;
+            background: var(--primary);
+            transform-origin: left;
+            animation: reading-progress linear both;
+            animation-timeline: scroll(root block);
+            pointer-events: none;
+        }
+        @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    }
+    #navbar .nav-layout {
+        background: transparent;
+    }
+    .nav-layout::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: var(--card-bg);
+    }
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+        .nav-layout::before {
+            --blur: blur(calc(var(--nav-glass, 0) * 16px));
+            -webkit-backdrop-filter: var(--blur);
+            backdrop-filter: var(--blur);
+            background: color-mix(in srgb, var(--card-bg) calc(100% - var(--nav-glass, 0) * 35%), transparent);
+            box-shadow: 0 1px 0 rgb(128 128 128 / calc(var(--nav-glass, 0) * .10));
+        }
+    }
+    @media (min-width: 768px) {
+        .nav-layout {
+            display: grid;
+
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        }
+        .nav-layout > a { justify-self: start; }
+        .nav-tools { justify-self: end; }
+        .nav-links {
+            max-width: calc(100vw - 23rem);
+            overflow-x: auto;
+            scrollbar-width: thin;
+            white-space: nowrap;
+        }
+        .nav-links > a { flex: none; }
+    }
+    @media (min-width: 1024px) {
+        .nav-links { max-width: calc(100vw - 37rem); }
+    }
+</style>
 
 <script>
 function switchTheme() {
@@ -102,6 +183,17 @@ function loadButtonScript() {
 }
 
 loadButtonScript();
+
+function markCurrentPage() {
+    const path = location.pathname.replace(/\/$/, "");
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".nav-links a")) {
+        if (link.origin === location.origin && link.pathname.replace(/\/$/, "") === path) {
+            link.setAttribute("aria-current", "page");
+        } else link.removeAttribute("aria-current");
+    }
+}
+markCurrentPage();
+document.addEventListener("swup:content:replace", markCurrentPage);
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>

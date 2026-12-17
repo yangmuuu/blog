@@ -23,7 +23,7 @@ export function pluginLanguageBadge() {
         background: oklch(0.33 0.035 var(--hue));
         border-radius: 0.5rem;
         pointer-events: none;
-        transition: opacity 0.3s;
+        transition: opacity 0.12s;
         opacity: 0;
       }
       .frame:not(.has-title):not(.is-terminal) {

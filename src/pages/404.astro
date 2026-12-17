@@ -1,0 +1,37 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { Icon } from "astro-icon/components";
+import { url } from "../utils/url-utils";
+---
+
+<MainGridLayout title="404 · 页面未找到">
+    <section class="card-base mx-4 sm:mx-0 px-5 py-12 sm:py-16 text-center" data-pagefind-ignore>
+        <h1 class="text-90 font-bold text-xl sm:text-2xl">
+            <span class="block text-[var(--primary)] text-7xl sm:text-8xl tracking-tight mb-4">404</span>
+            页面未找到
+        </h1>
+        <p class="text-60 mt-3 text-sm sm:text-base">链接可能有误，或页面已被移动或删除。</p>
+        <div class="mt-8 flex flex-col sm:flex-row items-stretch justify-center gap-3 max-w-xs mx-auto">
+            <a href={url("/")} class="btn-regular rounded-xl h-12 gap-2 font-medium sm:flex-1">
+                <Icon name="material-symbols:home-outline-rounded" class="text-xl" />
+                返回首页
+            </a>
+            <button type="button" id="not-found-back" class="btn-plain rounded-xl h-12 gap-2 font-medium sm:flex-1">
+                <Icon name="material-symbols:arrow-back-rounded" class="text-xl" />
+                返回上一页
+            </button>
+        </div>
+    </section>
+</MainGridLayout>
+
+<script>
+    // 页面切换后仍可使用，直接打开链接时回到首页。
+    document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest("#not-found-back")) return;
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.assign(import.meta.env.BASE_URL);
+        }
+    });
+</script>

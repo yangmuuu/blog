@@ -3,18 +3,16 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl } from "@utils/url-utils.ts";
 
-// // Retrieve posts and sort them by publication date
+// 首页和归档共用发布时间降序，时间相同时按 slug 排序。
 async function getRawSortedPosts() {
 	const allBlogPosts = await getCollection("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
-	const sorted = allBlogPosts.sort((a, b) => {
-		const dateA = new Date(a.data.published);
-		const dateB = new Date(b.data.published);
-		return dateA > dateB ? -1 : 1;
-	});
-	return sorted;
+	return allBlogPosts.sort((a, b) =>
+		b.data.published.getTime() - a.data.published.getTime() ||
+		a.slug.localeCompare(b.slug, "en"),
+	);
 }
 
 export async function getSortedPosts() {

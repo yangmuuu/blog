@@ -1,11 +1,105 @@
 @tailwind components;
 
+html.theme-changing,
+html.theme-changing *,
+html.theme-changing *::before,
+html.theme-changing *::after {
+    transition: none !important;
+}
+
+:root {
+    --ease-ui: cubic-bezier(.2, .75, .25, 1);
+    --surface-edge: rgb(42 58 78 / 9%);
+    --surface-rule: rgb(42 58 78 / 15%);
+    --control-edge: rgb(42 58 78 / 23%);
+}
+:root.dark {
+    --surface-edge: rgb(255 255 255 / 11%);
+    --surface-rule: rgb(255 255 255 / 17%);
+    --control-edge: rgb(255 255 255 / 27%);
+}
+
+/* 局部虚焦色块和淡网格分层绘制，不模糊正文。 */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body::before {
+    --offset: clamp(15rem, 21vw, 28rem);
+    /* 用多段渐变模拟柔焦，避免对全屏背景实时执行模糊滤镜。 */
+    --mist: oklch(0.73 0.115 var(--hue) / .24) 0%, oklch(0.73 0.115 var(--hue) / .11) 42%, transparent 100%;
+    --cool: oklch(0.8 0.1 calc(var(--hue) - 24) / .16);
+    --warm: oklch(0.76 0.085 calc(var(--hue) + 45) / .1);
+    background:
+        radial-gradient(ellipse 15% 28% at calc(50% - var(--offset)) 35%, var(--mist)),
+        radial-gradient(ellipse 19% 23% at 34% 55%, var(--cool), transparent),
+        radial-gradient(ellipse 21% 20% at 21% 43%, var(--mist)),
+        radial-gradient(ellipse 18% 25% at 70% 14%, var(--warm), transparent),
+        radial-gradient(ellipse 20% 19% at calc(50% + var(--offset)) 39%, var(--mist)),
+        radial-gradient(ellipse 13% 22% at 84% 53%, var(--warm), transparent);
+}
+
+body::after {
+    --line: oklch(0.54 0.05 var(--hue) / 0.055);
+    background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 48% 52% at 50% 37%, black 20%, transparent);
+}
+
+html.dark body::before {
+    opacity: 0.35;
+}
+
+@media (max-width: 767px) {
+    body::before {
+        --offset: 42vw;
+    }
+}
+
+/* 浅色背景下保留白色卡片的边界。 */
+#content-wrapper .card-base {
+    box-shadow: inset 0 0 0 1px oklch(0.56 0.065 var(--hue) / 0.09);
+}
+
+/* 为所有页面的正文卡片预留阴影空间，不改变卡片宽度。 */
+#swup-container {
+    overflow: clip;
+    overflow-clip-margin: 32px;
+}
+
+#content-wrapper :is(.card-base:not(.card-base .card-base), .post-nav-card) {
+    --edge: inset 0 0 0 1px var(--surface-edge);
+    border-radius: 10px;
+    box-shadow: var(--edge), 0 2px 9px rgb(15 23 42 / 0.035);
+    transition: box-shadow 165ms var(--ease-ui), translate 155ms var(--ease-ui), background-color 100ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #content-wrapper :is(.card-base:not(.card-base .card-base), .post-nav-card):hover {
+        box-shadow: var(--edge), 0 6px 20px rgb(15 23 42 / 0.095);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        #content-wrapper :is(.card-base:not(.card-base .card-base), .post-nav-card):hover {
+            translate: 0 -2px;
+        }
+    }
+}
+
 @layer components {
     .card-base {
         @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition;
     }
-    h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
-        @apply transition;
+    a { transition: color 110ms var(--ease-ui), background-color 110ms var(--ease-ui); }
+    .btn-plain.current-theme-btn {
+        background-color: var(--btn-plain-bg-hover);
+        color: var(--btn-content);
     }
     .card-shadow {
         @apply drop-shadow-[0_2px_4px_rgba(0,0,0,0.005)]
@@ -21,7 +115,7 @@
         @apply transition rounded-md p-1.5 -m-1.5 expand-animation;
     }
     .float-panel {
-        @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition shadow-xl dark:shadow-none
+        @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition shadow-md dark:shadow-none
     }
     .float-panel-closed {
         @apply -translate-y-1 opacity-0 pointer-events-none
@@ -129,10 +223,10 @@
     position: absolute;
     width: 10%;
     height: 100%;
-    left: calc(50% - 1px);
-    border-left: 2px dashed var(--line-color);
+    left: calc(50% - .5px);
+    border-left: 1px dashed var(--surface-rule);
     pointer-events: none;
-    transition: all 0.3s;
+    transition: all 0.12s;
     transform: translateY(-50%);
 }
 
@@ -141,7 +235,7 @@
 }
 
 .custom-md spoiler {
-  @apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-all duration-150;
+  @apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-all duration-fast;
 
   &:not(:hover) {
     color: var(--codeblock-bg);
@@ -149,4 +243,11 @@
         color: var(--codeblock-bg);
     }
   }
+}
+#navbar :is(.float-panel, #light-dark-panel) {
+    transition: opacity 110ms var(--ease-ui), transform 135ms var(--ease-ui);
+}
+#navbar .float-panel-closed {
+    transition-duration: 80ms;
+    transform: translateY(-3px);
 }

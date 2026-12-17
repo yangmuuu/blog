@@ -7,3 +7,10 @@
         font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 }
+
+/* 代码块随行数自然增高，只有超宽内容需要滚动。 */
+.custom-md .expressive-code pre {
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+}

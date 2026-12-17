@@ -15,70 +15,64 @@ const HIDDEN = -1;
 
 const className = Astro.props.class;
 
-const ADJ_DIST = 2;
-const VISIBLE = ADJ_DIST * 2 + 1;
-
-// for test
-let count = 1;
-let l = page.currentPage;
-let r = page.currentPage;
-while (0 < l - 1 && r + 1 <= page.lastPage && count + 2 <= VISIBLE) {
-	count += 2;
-	l--;
-	r++;
-}
-while (0 < l - 1 && count < VISIBLE) {
-	count++;
-	l--;
-}
-while (r + 1 <= page.lastPage && count < VISIBLE) {
-	count++;
-	r++;
-}
-
-let pages: number[] = [];
-if (l > 1) pages.push(1);
-if (l === 3) pages.push(2);
-if (l > 3) pages.push(HIDDEN);
-for (let i = l; i <= r; i++) pages.push(i);
-if (r < page.lastPage - 2) pages.push(HIDDEN);
-if (r === page.lastPage - 2) pages.push(page.lastPage - 1);
-if (r < page.lastPage) pages.push(page.lastPage);
-
-const getPageUrl = (p: number) => {
-	if (p === 1) return "/";
-	return `/${p}/`;
-};
+const { currentPage, lastPage } = page;
+const start = Math.max(1, Math.min(currentPage - 1, lastPage - 2));
+const end = Math.min(lastPage, start + 2);
+const pages: number[] = [];
+if (start > 1) pages.push(1);
+if (start > 2) pages.push(start === 3 ? 2 : HIDDEN);
+for (let i = start; i <= end; i++) pages.push(i);
+if (end < lastPage - 1) pages.push(end === lastPage - 2 ? lastPage - 1 : HIDDEN);
+if (end < lastPage) pages.push(lastPage);
 ---
 
-<div class:list={[className, "flex flex-row gap-3 justify-center"]} style={style}>
-    <a href={page.url.prev || ""} aria-label={page.url.prev ? "Previous Page" : null}
-       class:list={["btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11",
-           {"disabled": page.url.prev == undefined}
-       ]}
-    >
-        <Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]"></Icon>
-    </a>
-    <div class="bg-[var(--card-bg)] flex flex-row rounded-lg items-center text-neutral-700 dark:text-neutral-300 font-bold">
-        {pages.map((p) => {
-            if (p == HIDDEN)
-                return <Icon name="material-symbols:more-horiz" class="mx-1"/>;
-            if (p == page.currentPage)
-                return <div class="h-11 w-11 rounded-lg bg-[var(--primary)] flex items-center justify-center
-                    font-bold text-white dark:text-black/70"
-                >
-                    {p}
-                </div>
-            return <a href={url(getPageUrl(p))} aria-label={`Page ${p}`}
-                class="btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]"
-            >{p}</a>
-        })}
-    </div>
-    <a href={page.url.next || ""} aria-label={page.url.next ? "Next Page" : null}
-       class:list={["btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11",
-           {"disabled": page.url.next == undefined}
-       ]}
-    >
-        <Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]"></Icon>
-    </a>
-</div>
+<nav aria-label="文章分页" class:list={[className, "pager"]} style={style}>
+    {page.url.prev && <a href={page.url.prev} aria-label="上一页" rel="prev">
+        <Icon name="material-symbols:chevron-left-rounded" class="text-lg" />
+    </a>}
+    {pages.map(p => {
+        if (p === HIDDEN) return <span aria-hidden="true">…</span>;
+        if (p === currentPage) return <span aria-current="page">{p}</span>;
+        return <a href={url(p === 1 ? "/" : "/" + p + "/")} aria-label={"第 " + p + " 页"}>{p}</a>;
+    })}
+    {page.url.next && <a href={page.url.next} aria-label="下一页" rel="next">
+        <Icon name="material-symbols:chevron-right-rounded" class="text-lg" />
+    </a>}
+</nav>
+
+<style>
+    .pager {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        max-width: calc(100% - 24px);
+        gap: clamp(1px, 0.6vw, 4px);
+        padding: 4px;
+        border: 1px solid var(--control-edge);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+        color: rgb(30 35 40 / 90%);
+        font-size: 14px;
+        font-weight: 500;
+    }
+    :global(.dark) .pager { color: rgb(255 255 255 / 85%); }
+    .pager > * {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        transition: background-color 120ms, transform 110ms var(--ease-ui);
+    }
+    .pager [aria-current] {
+        background: color-mix(in srgb, var(--primary) 78%, black);
+        color: white;
+        font-weight: 700;
+    }
+    .pager a:hover { background: var(--btn-regular-bg); }
+    .pager a:active { transform: scale(.97); }
+    @media (max-width: 390px) {
+        .pager > * { width: 29px; height: 29px; }
+        .pager { gap: 1px; font-size: 13px; }
+    }
+</style>

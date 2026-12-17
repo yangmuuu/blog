@@ -1,0 +1,77 @@
+---
+import { Icon } from "astro-icon/components";
+import { profileConfig } from "../config";
+import { url } from "../utils/url-utils";
+import ImageWrapper from "./misc/ImageWrapper.astro";
+
+interface Props { total: number }
+const { total } = Astro.props;
+const { name, bio, avatar } = profileConfig;
+const github = profileConfig.links?.find(link => link.name === "GitHub");
+---
+<section class="welcome" aria-label="个人简介">
+    <div class="intro">
+        <div>
+            <h1>Hi, <span class="name">{name}<svg aria-hidden="true" viewBox="0 0 220 14" preserveAspectRatio="none">
+                    <path d="M3 11 Q82 -1 215 5 Q220 6 216 8 Q110 4 4 13Z" fill="currentColor" />
+                </svg></span><span class="period">.</span></h1>
+            {bio && <p>{bio}</p>}
+            <div class="links">
+                <a href={url("/about/")}>关于我 <Icon name="material-symbols:arrow-forward-rounded" /></a>
+                {github &&
+                    <a href={github.url} target="_blank" rel="noopener noreferrer">
+                        <Icon name="fa6-brands:github" /> GitHub
+                    </a>}
+            </div>
+        </div>
+        {avatar && <a href={url("/about/")} class="portrait" aria-label="关于我">
+            <svg class="spark" viewBox="0 0 200 200" aria-hidden="true">
+                <path d="M31 40 Q42 44 43 56 Q46 44 56 43 Q45 39 45 27 Q41 39 31 40 M16 57 Q22 58 22 65 Q24 59 30 58 Q24 56 24 50 Q22 56 16 57 M153 160 Q165 162 165 177 Q169 163 181 163 Q169 160 169 146 Q165 159 153 160" fill="currentColor"/>
+                <circle cx="183" cy="145" r="2.4" fill="currentColor"/>
+            </svg>
+            <ImageWrapper src={avatar} alt="" class="w-full h-full rounded-full" />
+        </a>}
+    </div>
+    <div class="section-line">
+        <h2>最新文章</h2>
+        <span></span>
+        <a href={url("/archive/")}>全部 {total} 篇 <Icon name="material-symbols:arrow-forward-rounded" /></a>
+    </div>
+</section>
+
+<style>
+    .welcome { margin: 0 12px 16px; color: #24262c; }
+    :global(.dark) .welcome { color: #f1f3f6; }
+    .intro, .section-line, .links, a { display: flex; align-items: center; }
+    .intro { justify-content: space-between; gap: 16px; padding: clamp(28px, 5vw, 60px) 5%; }
+    h1 { font: 700 clamp(26px, 5vw, 46px)/1.2 Georgia, serif; overflow-wrap: anywhere; }
+    .name { position: relative; }
+    .name svg { position: absolute; width: 100%; height: .29em; left: 0; bottom: -.14em; color: var(--primary); opacity: .65; }
+    .spark { position: absolute; width: 149%; max-width: none; left: -24%; top: -24%; pointer-events: none; color: var(--primary); z-index: 1; }
+    .portrait { position: relative; }
+    .period, a:hover { color: var(--primary); }
+    p { margin: 18px 0 20px; font-size: 16px; letter-spacing: .06em; opacity: .72; }
+    .links { gap: 20px; flex-wrap: wrap; }
+    a { gap: 6px; font-size: 13px; color: inherit; }
+    a :global(svg) { font-size: 16px; }
+    .portrait {
+        width: clamp(84px, 19vw, 148px);
+        aspect-ratio: 1;
+        flex: none;
+        border-radius: 50%;
+        border: 4px solid var(--card-bg);
+        box-shadow: 0 4px 18px rgb(33 56 90 / .09);
+        transition: transform 120ms;
+    }
+    .portrait:hover { transform: translateY(-2px); }
+    .section-line { gap: 14px; }
+    .section-line span { flex: 1; border-top: 1px dashed var(--surface-rule); }
+    .section-line a { opacity: .78; }
+    h2 { font-size: 15px; font-weight: 600; letter-spacing: .1em; }
+    @media (min-width: 768px) { .welcome { margin-inline: 0; } }
+    @media (max-width: 480px) {
+        .intro { padding-inline: 6px 12px; }
+        .spark { width: 135%; left: -18%; top: -18%; }
+        .links { gap: 12px; }
+    }
+</style>

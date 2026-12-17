@@ -16,7 +16,7 @@ export const siteConfig: SiteConfig = {
 		fixed: false, // 向访客隐藏主题色选择器
 	},
 	banner: {
-		enable: true,
+		enable: false,
 		src: "assets/images/demo-banner.png", // 路径相对于 /src 目录。若以 '/' 开头，则相对于 /public 目录
 		position: "center", // 相当于 object-position，仅支持 'top'、'center' 和 'bottom'，默认为 'center'
 		credit: {
@@ -27,7 +27,7 @@ export const siteConfig: SiteConfig = {
 	},
 	toc: {
 		enable: true, // 在文章右侧显示目录
-		depth: 2, // 目录中显示的最大标题层级，范围为 1 到 3
+		depth: 6, // 目录中显示的最大标题层级，范围为 1 到 6
 	},
 	favicon: [
 		// 将此数组留空即可使用默认网站图标
@@ -44,11 +44,7 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Home,
 		LinkPreset.Archive,
 		LinkPreset.About,
-		{
-			name: "GitHub",
-			url: "https://github.com/yangmuuu", // 站内链接无需包含基础路径，系统会自动添加
-			external: true, // 显示外部链接图标，并在新标签页中打开链接
-		},
+
 	],
 };
 
@@ -57,6 +53,7 @@ export const profileConfig: ProfileConfig = {
 	name: "Phrolova",
 	bio: "begin.",
 	links: [
+		{ name: "GitHub", icon: "fa6-brands:github", url: "https://github.com/yangmuuu" },
 		// {
 		// 	name: "Twitter",
 		// 	icon: "fa6-brands:twitter", // 访问 https://icones.js.org/ 查询图标代码

@@ -1,6 +1,7 @@
 ---
 title: test
-published: 2026-12-17
+slug: "9c5ee90a"
+published: 2026-12-17T11:02:09+08:00
 description: ''
 image: ''
 tags: []

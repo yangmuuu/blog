@@ -1,0 +1,131 @@
+.prose.custom-md {
+    overflow-wrap: anywhere;
+    --rule: var(--surface-rule);
+    --wash: rgb(128 128 128 / .045);
+}
+.prose.custom-md :is(h1,h2,h3,h4,h5,h6) {
+    line-height: 1.45;
+    font-weight: 700;
+    color: var(--tw-prose-headings);
+    margin: 1.5em 0 .65em;
+    scroll-margin-top: 6rem;
+}
+.prose.custom-md h1 { font-size: 1.65em; }
+.prose.custom-md h2 { font-size: 1.38em; }
+.prose.custom-md h3 { font-size: 1.18em; }
+.prose.custom-md h4 { font-size: 1.06em; }
+.prose.custom-md h5 { font-size: 1em; }
+.prose.custom-md h6 { font-size: .94em; color: var(--tw-prose-body); }
+.prose.custom-md section > :is(h1,h2,h3,h4,h5) + section > :first-child { margin-top: .85em; }
+.prose.custom-md :not(pre) > code {
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: .11em .35em;
+    font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-size: .87em;
+    font-weight: 500;
+    color: var(--tw-prose-code);
+    box-decoration-break: clone;
+}
+.prose.custom-md code::before, .prose.custom-md code::after,
+.prose.custom-md blockquote p::before, .prose.custom-md blockquote p::after { content: none; }
+.prose.custom-md :is(ul,ol) { padding-left: 1.45em; margin-block: .75em; }
+.prose.custom-md li { margin-block: .2em; padding-left: .15em; }
+.prose.custom-md li > :is(p,ul,ol) { margin-block: .25em; }
+.prose.custom-md a[href]:not(.no-styling, .card-github) {
+    color: var(--primary);
+    text-decoration-color: currentColor;
+    text-underline-offset: .2em;
+}
+.prose.custom-md li::marker { color: var(--primary); }
+.prose.custom-md .task-list-item { list-style: none; }
+.prose.custom-md .task-list-item input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: .93em;
+    height: .93em;
+    margin: 0 .45em 0 -1.45em;
+    vertical-align: -.08em;
+    opacity: 1;
+    border: 1px solid var(--primary);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.prose.custom-md .task-list-item input:checked { background: var(--primary); }
+.prose.custom-md .task-list-item input:checked::after {
+    content: "";
+    width: .32em;
+    height: .57em;
+    border: solid var(--card-bg);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+@media (forced-colors: active) {
+    .prose.custom-md .task-list-item input[type="checkbox"] { appearance: auto; }
+    .prose.custom-md .task-list-item input:checked::after { content: none; }
+}
+.prose.custom-md blockquote:not(.admonition) {
+    margin-block: 1em;
+    padding: .65em 1em;
+    border-left: 2px solid var(--primary);
+    background: color-mix(in srgb, var(--primary) 5%, transparent);
+    border-radius: 0 8px 8px 0;
+    font-style: normal;
+    font-weight: 400;
+    color: inherit;
+}
+.prose.custom-md blockquote:not(.admonition)::before { content: none; }
+.prose.custom-md blockquote > p { margin-block: .25em; }
+.prose.custom-md hr { margin-block: 1.7em; border-top: 1px dashed var(--rule); }
+.prose.custom-md table { display: block; overflow-x: auto; margin: 1.2em 0; }
+.prose.custom-md :is(th,td) {
+    padding: .55em .9em;
+    min-width: 7em;
+    width: 1%;
+    white-space: nowrap;
+    border-bottom: 1px dashed var(--rule);
+}
+.prose.custom-md table :is(thead, tr, th, td) {
+    border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.prose.custom-md table :is(thead, tr) { border-bottom: 0; }
+.prose.custom-md table th {
+    border-bottom-style: solid;
+}
+.prose.custom-md th {
+    color: color-mix(in srgb, var(--primary) 58%, var(--tw-prose-headings));
+    background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+.prose.custom-md tbody tr:hover {
+    background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+.prose.custom-md [align="center"] { text-align: center; }
+.prose.custom-md [align="right"] { text-align: right; }
+.prose.custom-md .footnotes { font-size: .9em; border-top: 1px dashed var(--rule); margin-top: 2em; }
+.prose.custom-md .footnotes h2 { font-size: 1.1em; }
+.prose.custom-md details { padding: .7em 1em; border-radius: 8px; background: var(--wash); }
+.prose.custom-md summary { cursor: pointer; font-weight: 600; }
+
+/* 保留主题为各类提示框定义的图标和颜色。 */
+.prose.custom-md blockquote.admonition {
+    position: relative;
+    margin: 1.35em 0;
+    padding: .1em 0 .1em 1.25em;
+    border: 0;
+    background: transparent;
+    font-style: normal;
+    font-weight: 400;
+    color: inherit;
+}
+.prose.custom-md blockquote.admonition::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    height: auto;
+    border-radius: 4px;
+}
+.prose.custom-md blockquote.admonition .bdm-title { margin-bottom: .45em; }
+.prose.custom-md blockquote.admonition > :last-child { margin-bottom: 0; }
