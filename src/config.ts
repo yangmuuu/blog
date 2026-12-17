@@ -9,7 +9,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "Phrolova",
-	subtitle: "",
+	subtitle: "Forever",
 	lang: "zh_CN", // 语言代码，例如 'en'、'zh_CN'、'ja' 等
 	themeColor: {
 		hue: 250, // 主题色的默认色相，范围为 0 到 360。例如红色为 0，蓝绿色为 200，青色为 250，粉色为 345
