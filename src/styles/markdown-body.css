@@ -1,15 +1,51 @@
 .prose.custom-md {
+    font-size: 16px;
+    line-height: 1.9;
     overflow-wrap: anywhere;
     --rule: var(--surface-rule);
-    --wash: rgb(128 128 128 / .045);
+    --wash: color-mix(in srgb, var(--primary) 6%, transparent);
 }
+.prose.custom-md.excerpt { font-size: 14px; }
+.prose.custom-md :where(p) { margin-block: 1em; }
+.prose.custom-md img { max-width: 100%; height: auto; border-radius: 10px; }
+.prose.custom-md iframe:is([src^="//player.bilibili.com/"], [src^="https://player.bilibili.com/"]) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-block: 1em;
+}
+.prose.custom-md pre:not(.expressive-code pre) { overflow-x: auto; }
+
+.prose.custom-md > :first-child,
+.prose.custom-md > section:first-child > :first-child { margin-top: 0; }
+.prose.custom-md > :last-child { margin-bottom: 0; }
 .prose.custom-md :is(h1,h2,h3,h4,h5,h6) {
     line-height: 1.45;
     font-weight: 700;
     color: var(--tw-prose-headings);
-    margin: 1.5em 0 .65em;
+    margin: 1.4em 0 .6em;
+    letter-spacing: .015em;
+    text-wrap: pretty;
     scroll-margin-top: 6rem;
 }
+.prose.custom-md :is(h1,h2) {
+    position: relative;
+    padding-bottom: .32em;
+    border-bottom: 1px dashed var(--rule);
+}
+.prose.custom-md :is(h1,h2)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 1.65em;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary);
+    opacity: .75;
+}
+.prose.custom-md :is(h1,h2,h3,h4,h5) + :is(h2,h3,h4,h5,h6) { margin-top: .9em; }
 .prose.custom-md h1 { font-size: 1.65em; }
 .prose.custom-md h2 { font-size: 1.38em; }
 .prose.custom-md h3 { font-size: 1.18em; }
@@ -35,8 +71,13 @@
 .prose.custom-md li > :is(p,ul,ol) { margin-block: .25em; }
 .prose.custom-md a[href]:not(.no-styling, .card-github) {
     color: var(--primary);
-    text-decoration-color: currentColor;
+    text-decoration: underline dashed 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
     text-underline-offset: .2em;
+}
+.prose.custom-md a[href]:not(.no-styling, .card-github):hover {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
 }
 .prose.custom-md li::marker { color: var(--primary); }
 .prose.custom-md .task-list-item { list-style: none; }

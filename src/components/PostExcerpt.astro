@@ -1,0 +1,33 @@
+---
+import sanitizeHtml from "sanitize-html";
+import "../styles/markdown-body.css";
+
+const html = await Astro.slots.render("default");
+const boundary = html.search(/<span\s+data-excerpt-end\b/);
+// 标记可能位于段落或嵌套区块中，补齐标签并避免多篇文章出现重复 ID。
+const excerpt = boundary < 0 ? "" : sanitizeHtml(html.slice(0, boundary), {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, "img", "del", "input", "mark"],
+    allowedAttributes: {
+        a: ["href", "title"],
+        img: ["src", "alt", "width", "height", "loading"],
+        input: ["type", "checked", "disabled"],
+        th: ["align"], td: ["align"], ol: ["start"],
+        "*": ["class"],
+    },
+    exclusiveFilter: frame => frame.tag === "button" || frame.attribs.class === "copy-btn",
+}).trim();
+---
+{excerpt && <div inert class="excerpt prose dark:prose-invert custom-md" set:html={excerpt} />}
+
+<style>
+    .excerpt {
+        max-width: none;
+        margin: 0 0 1.5rem;
+        padding-inline: 1.5rem;
+        mask-image: linear-gradient(black max(45%, calc(100% - 7rem)), rgb(0 0 0 / .17));
+    }
+
+    @media (hover: none) {
+        .excerpt { mask-image: linear-gradient(black max(60%, calc(100% - 5rem)), rgb(0 0 0 / .55)); }
+    }
+</style>

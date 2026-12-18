@@ -153,6 +153,14 @@ const bannerOffset =
 	>
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
+		{siteConfig.fireworks && (
+			<>
+				<canvas class="fireworks" aria-hidden="true"
+					style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:transparent;z-index:99999"></canvas>
+				<script is:inline data-swup-ignore-script src={url("js/anime.min.js")}></script>
+				<script is:inline data-swup-ignore-script src={url("js/fireworks.js")}></script>
+			</>
+		)}
 	</body>
 </html>
 

@@ -131,6 +131,18 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		// Swup 的虚拟入口在浏览器首次访问时才加载，提前预构建以避免页面挂载中途重载。
+		optimizeDeps: {
+			include: [
+				"@swup/astro/serialise",
+				"@swup/astro/idle",
+				"@swup/astro/client/Swup",
+				"@swup/astro/client/SwupA11yPlugin",
+				"@swup/astro/client/SwupPreloadPlugin",
+				"@swup/astro/client/SwupHeadPlugin",
+				"@swup/astro/client/SwupScriptsPlugin",
+			],
+		},
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {

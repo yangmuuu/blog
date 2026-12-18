@@ -11,6 +11,7 @@ export const siteConfig: SiteConfig = {
 	title: "Phrolova",
 	subtitle: "Forever",
 	lang: "zh_CN", // 语言代码，例如 'en'、'zh_CN'、'ja' 等
+	fireworks: true, // 鼠标点击烟花特效，设为 false 关闭，触屏点按不触发
 	themeColor: {
 		hue: 250, // 主题色的默认色相，范围为 0 到 360。例如红色为 0，蓝绿色为 200，青色为 250，粉色为 345
 		fixed: false, // 向访客隐藏主题色选择器
@@ -40,20 +41,19 @@ export const siteConfig: SiteConfig = {
 };
 
 export const navBarConfig: NavBarConfig = {
-	links: [
-		LinkPreset.Home,
-		LinkPreset.Archive,
-		LinkPreset.About,
-
-	],
+	links: [LinkPreset.Home, LinkPreset.Archive, LinkPreset.About],
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/demo-avatar.png", // 路径相对于 /src 目录。若以 '/' 开头，则相对于 /public 目录
+	avatar: "assets/images/avatar.jpg", // 路径相对于 /src 目录。若以 '/' 开头，则相对于 /public 目录
 	name: "Phrolova",
 	bio: "begin.",
 	links: [
-		{ name: "GitHub", icon: "fa6-brands:github", url: "https://github.com/yangmuuu" },
+		{
+			name: "GitHub",
+			icon: "fa6-brands:github",
+			url: "https://github.com/yangmuuu",
+		},
 		// {
 		// 	name: "Twitter",
 		// 	icon: "fa6-brands:twitter", // 访问 https://icones.js.org/ 查询图标代码

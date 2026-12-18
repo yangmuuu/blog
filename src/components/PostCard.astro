@@ -5,6 +5,7 @@ import { Icon } from "astro-icon/components";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { getDir, getCategoryUrl, getTagUrl } from "../utils/url-utils";
+import PostExcerpt from "./PostExcerpt.astro";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import { formatDateToYYYYMMDD } from "../utils/date-utils";
 
@@ -38,11 +39,13 @@ const className = Astro.props.class;
 
 const hasCover = image !== undefined && image !== null && image !== "";
 
-const { remarkPluginFrontmatter: meta } = await entry.render();
-const summary = description || meta.excerpt;
+const { Content, remarkPluginFrontmatter: meta } = await entry.render();
+const rich = !description?.trim() && meta.hasMore;
+const summary = description?.trim() || (!rich && meta.excerpt);
 ---
 <article class:list={["post-card card-base overflow-hidden relative", className]} style={style}>
-    <a href={url} class="block px-5 sm:px-6 py-6" aria-label={title}>
+    <div class="post-preview">
+    <a href={url} class="post-link block px-5 sm:px-6 py-6" aria-label={title}>
         <h2 class="text-center text-[18px] sm:text-[20px] font-bold leading-[1.5] tracking-[0.055em] text-neutral-900 dark:text-neutral-100">
             <span class="post-title">{title}</span>
         </h2>
@@ -67,8 +70,10 @@ const summary = description || meta.excerpt;
         </div>
         {hasCover && <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))}
             alt="" class="mt-6 h-40 sm:h-52 rounded-lg" />}
-        {summary && <p class:list={[{ "text-center": summary.length < 24 }, "mt-5 text-[14px] leading-[1.7] tracking-[0.045em] text-neutral-600 dark:text-neutral-300 line-clamp-4 whitespace-pre-line"]}>{summary}</p>}
+        {summary && <p class:list={[{ "text-center": summary.length < 24 }, "mt-5 text-[14px] leading-[1.7] tracking-[0.045em] text-neutral-600 dark:text-neutral-300 whitespace-pre-line"]}>{summary}</p>}
     </a>
+    {rich && <PostExcerpt><Content /></PostExcerpt>}
+    </div>
     {(category || tags.length > 0) && <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[var(--surface-rule)] px-4 py-2">
         {category && <a class="chip" href={getCategoryUrl(category)}>
             <Icon name="material-symbols:folder-outline-rounded" class="text-[15px]" />
@@ -83,7 +88,15 @@ const summary = description || meta.excerpt;
 <style>
     .post-card { overflow-wrap: anywhere; }
     h2 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif; }
+    .post-preview { position: relative; display: flow-root; }
+    .post-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
     .post-title {
+        z-index: 2;
         display: inline-block;
         position: relative;
         max-width: 100%;
